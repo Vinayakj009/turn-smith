@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>TurnSmith</title>
+<meta name="description" content="Twist, solve and learn the cube in 3D. Works offline.">
+<meta name="theme-color" content="#0F766E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TurnSmith">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+
+<!-- Home -->
+<section id="home" class="screen active">
+  <a class="all-games" href="https://vinayakj009.github.io/">← All games</a>
+  <button id="gearBtn" class="icon-btn gear-btn" aria-label="Settings">⚙️</button>
+  <header class="home-head">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>TurnSmith</h1>
+    <p class="tagline">Twist, solve and learn the cube.</p>
+  </header>
+  <div class="modes">
+    <button id="modeChallenge" class="mode-btn main"><span class="mode-title">Challenges ▶</span><span id="homeLevel" class="mode-sub">Level 1 of 10</span></button>
+    <button id="modeSolve" class="mode-btn" hidden><span class="mode-title">🧩 Solve my cube</span><span class="mode-sub">Fast or step-by-step</span></button>
+    <button id="modeFree" class="mode-btn"><span class="mode-title">⏱ Free play</span><span class="mode-sub">Scramble and time yourself</span></button>
+  </div>
+  <button id="homeStats" class="home-stats" aria-label="Open stats">
+    <div>Best streak <b id="statStreak">0</b> · Best solve <b id="statSolve">–</b></div>
+    <div id="statToday">Today: 0 min practised</div>
+  </button>
+</section>
+
+<!-- Challenge play -->
+<section id="play" class="screen">
+  <div class="topbar">
+    <button id="homeBtn" class="icon-btn" aria-label="Stop playing">🏠</button>
+    <div class="play-info">
+      <div id="playTitle" class="play-title">Level 1</div>
+      <div id="playSub" class="play-sub">Puzzle 1 of 10</div>
+    </div>
+    <div id="timerText" class="timer-text" hidden>3:00</div>
+  </div>
+  <div class="statusbar">
+    <div class="pill moves">Moves <b id="movesText">0 / 4</b></div>
+    <div id="streak" class="pill streak">🔥 <span id="streakNum">0</span> in a row</div>
+    <div class="pill score">⭐ <span id="scoreText">0</span></div>
+  </div>
+  <div id="taskText" class="task">Undo the twist</div>
+  <div id="playStage" class="stage">
+    <div id="message" class="message"></div>
+    <div id="burst" class="burst"></div>
+    <div id="failPanel" class="fail-panel" hidden>
+      <div id="failTitle" class="fail-title">Out of moves</div>
+      <div id="failText" class="fail-text"></div>
+      <div class="fail-btns">
+        <button id="retryBtn" class="big-btn small">Try again</button>
+        <button id="skipBtn" class="ghost-btn">Next puzzle ▶</button>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="undoBtn" class="ctrl-btn" aria-label="Undo last move">⟲<small>Undo</small></button>
+    <button id="hintBtn" class="ctrl-btn" aria-label="Hint">💡<small id="hintText">Hint (3)</small></button>
+    <button id="viewBtn" class="ctrl-btn" aria-label="Reset view">↺<small>View</small></button>
+  </div>
+</section>
+
+<!-- Level summary -->
+<section id="summary" class="screen">
+  <div class="summary-card">
+    <div id="sumEmoji" class="overlay-emoji">🏁</div>
+    <h2 id="sumTitle">Level 1 done!</h2>
+    <div class="sum-score"><span id="sumSolved">0 of 10</span><small>puzzles solved</small></div>
+    <div id="sumBadges" class="sum-badges"></div>
+    <dl class="sum-grid">
+      <div><dt>Average moves</dt><dd id="sumMoves">–</dd></div>
+      <div><dt>Average time</dt><dd id="sumTime">–</dd></div>
+      <div><dt>Best streak</dt><dd id="sumStreak">0</dd></div>
+      <div><dt>Points</dt><dd id="sumScore">0</dd></div>
+    </dl>
+    <button id="nextLevelBtn" class="big-btn">Next level ▶</button>
+    <button id="againBtn" class="ghost-btn">Try again</button>
+    <button id="sumHome" class="link-btn">Home</button>
+  </div>
+</section>
+
+<!-- Solve my cube: enter colours -->
+<section id="solve" class="screen">
+  <div class="settings-head">
+    <button id="solveBack" class="icon-btn" aria-label="Back">←</button>
+    <h2>Solve my cube</h2>
+  </div>
+  <div class="settings-body solve-body">
+    <p class="hint">Hold your cube with the <b>white</b> centre on top and the <b>green</b> centre facing you. Pick a colour, then tap the squares to match your cube. The centres are already set.</p>
+    <div id="palette" class="palette"></div>
+    <div id="net" class="net"></div>
+    <div id="netCounts" class="net-counts"></div>
+    <div id="checkMsg" class="check-msg"></div>
+    <div class="solve-btns">
+      <button id="checkBtn" class="big-btn small">Check ✓</button>
+      <button id="clearNet" class="ghost-btn small">Clear</button>
+    </div>
+    <div id="pickSolution" class="pick-solution" hidden>
+      <h3>Pick a solution</h3>
+      <button id="pickFast" class="wide-btn pick-card"><b>⚡ Fast</b><span>About 20 moves, in two parts. Good for practising.</span></button>
+      <button id="pickLearn" class="wide-btn pick-card"><b>🎓 Learn</b><span>The beginner method in 7 steps, each explained.</span></button>
+      <p id="solverNote" class="hint"></p>
+    </div>
+    <p class="hint">Tip: you can check the order of the faces on the net: the cross shape folds into a cube with white on top.</p>
+  </div>
+</section>
+
+<!-- Follow along -->
+<section id="follow" class="screen">
+  <div class="topbar">
+    <button id="followBack" class="icon-btn" aria-label="Back">←</button>
+    <div class="play-info">
+      <div id="followTitle" class="play-title">Fast solution</div>
+      <div id="followSub" class="play-sub">Move 0 of 20</div>
+    </div>
+    <button id="followView" class="icon-btn" aria-label="Reset view">↺</button>
+  </div>
+  <div id="followStep" class="follow-step"></div>
+  <div id="followStage" class="stage short"></div>
+  <div class="follow-move"><span id="followMove" class="move-big">R</span><span id="followWords" class="move-words"></span></div>
+  <div id="followList" class="move-list"></div>
+  <div class="controls">
+    <button id="fBack" class="ctrl-btn" aria-label="Back one move">⏮<small>Back</small></button>
+    <button id="fPlay" class="ctrl-btn" aria-label="Auto play">▶<small>Auto</small></button>
+    <button id="fNext" class="ctrl-btn main" aria-label="Next move">⏭<small>Next</small></button>
+    <button id="fSpeed" class="ctrl-btn" aria-label="Auto play speed">🐢<small>Slow</small></button>
+  </div>
+</section>
+
+<!-- Free play -->
+<section id="free" class="screen">
+  <div class="topbar">
+    <button id="freeHome" class="icon-btn" aria-label="Home">🏠</button>
+    <div class="tabs" role="tablist">
+      <button id="tabVirtual" class="tab on" role="tab">3D cube</button>
+      <button id="tabReal" class="tab" role="tab">Real cube timer</button>
+    </div>
+  </div>
+  <div id="freeVirtual" class="free-pane">
+    <div class="free-head">
+      <div id="freeTime" class="free-time">0.00</div>
+      <div id="freeNote" class="free-note">Press Scramble to start</div>
+    </div>
+    <div id="freeStage" class="stage">
+      <div id="freeBurst" class="burst"></div>
+    </div>
+    <div id="freeAvgV" class="free-avg"></div>
+    <div class="controls">
+      <button id="freeUndo" class="ctrl-btn" aria-label="Undo">⟲<small>Undo</small></button>
+      <button id="freeScramble" class="ctrl-btn main" aria-label="Scramble">🔀<small>Scramble</small></button>
+      <button id="freeView" class="ctrl-btn" aria-label="Reset view">↺<small>View</small></button>
+    </div>
+  </div>
+  <div id="freeReal" class="free-pane" hidden>
+    <p class="hint center">Scramble your own cube (white on top, green in front), then tap the big box or press Space to start and stop.</p>
+    <div id="realScramble" class="real-scramble"></div>
+    <button id="realPad" class="real-pad"><span id="realTime">0.00</span><small id="realNote">Tap to start</small></button>
+    <div id="freeAvgR" class="free-avg"></div>
+    <button id="realNew" class="link-btn">New scramble</button>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="screen">
+  <div class="settings-head">
+    <button id="settingsBack" class="icon-btn" aria-label="Back">←</button>
+    <h2>Settings</h2>
+  </div>
+  <div class="settings-body">
+    <button id="openStats" class="wide-btn">📊 Stats</button>
+
+    <h3>Challenge level</h3>
+    <div id="levelGrid" class="level-grid"></div>
+    <p id="levelPickInfo" class="hint"></p>
+    <div id="levelDetail" class="level-detail"></div>
+    <p class="hint">Solve 8 of a level's 10 puzzles to unlock the next one.</p>
+    <button id="newPuzzles" class="wide-btn">🔀 New puzzles</button>
+    <p class="hint">Every level gives the same 10 puzzles each time, so you can learn them. This swaps them for a fresh set.</p>
+
+    <h3>Options</h3>
+    <label class="select-row">Turn speed
+      <select id="optSpeed"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select>
+    </label>
+    <label class="toggle"><input type="checkbox" id="optSound"> Sounds</label>
+    <label class="toggle"><input type="checkbox" id="optLetters"> Show face letters (U R F D L B) on the cube</label>
+
+    <h3>Install the app</h3>
+    <button id="installBtn" class="wide-btn">📲 Install app</button>
+    <p id="installHint" class="hint"></p>
+
+    <h3>Reset</h3>
+    <button id="resetBtn" class="danger-btn">Reset stats</button>
+    <p class="hint">Clears levels, times, streaks and history.</p>
+
+    <h3>How to turn</h3>
+    <p class="hint">Swipe across the cube to turn the layer under your finger. Drag on the empty space around it to look around. On a keyboard: U D L R F B turn a face clockwise (hold Shift for anticlockwise), the arrow keys turn the whole cube, Backspace undoes, H gives a hint.</p>
+    <h3>About</h3>
+    <p class="hint">TurnSmith is a trainer for the 3×3 twisty cube. Move letters: U up, D down, R right, L left, F front, B back; ′ means anticlockwise and 2 means a half turn.</p>
+    <p class="hint" id="offlineState">Checking offline status…</p>
+    <p><button id="rerunSetup" class="link-btn">Run setup again</button></p>
+  </div>
+</section>
+
+<!-- Stats -->
+<section id="stats" class="screen">
+  <div class="settings-head">
+    <button id="statsBack" class="icon-btn" aria-label="Back">←</button>
+    <h2>Stats</h2>
+  </div>
+  <div class="settings-body">
+    <div class="stat-tiles">
+      <div><b id="stHigh">1</b><span>Highest level</span></div>
+      <div><b id="stStreak">0</b><span>Best streak</span></div>
+      <div><b id="stSolved">0</b><span>Puzzles solved</span></div>
+      <div><b id="stExtra">–</b><span>Moves over shortest</span></div>
+    </div>
+
+    <h3>Full solves</h3>
+    <div class="stat-tiles three">
+      <div><b id="stBest">–</b><span>Best</span></div>
+      <div><b id="stAo5">–</b><span>Average of 5</span></div>
+      <div><b id="stAo12">–</b><span>Average of 12</span></div>
+    </div>
+    <p class="hint">Solves of a full scramble on the 3D cube (Free play). Averages drop the best and worst time, as in competitions.</p>
+
+    <h3>Last 30 days</h3>
+    <div id="historyChart" class="history-chart"></div>
+    <p id="historyDetail" class="hint history-detail"></p>
+    <p id="historyTotals" class="hint"></p>
+
+    <h3>Recent solves</h3>
+    <table class="run-table">
+      <thead><tr><th>When</th><th>What</th><th>Moves</th><th>Time</th></tr></thead>
+      <tbody id="recentRows"></tbody>
+    </table>
+    <p id="noRecent" class="hint">Nothing solved yet. Start with Challenges on the home screen.</p>
+  </div>
+</section>
+
+<!-- First-run setup -->
+<section id="setup" class="screen">
+  <div class="setup-card">
+    <div class="logo small" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="setup-step">How to play</p>
+    <h2>Turn the cube</h2>
+    <ol class="how">
+      <li><b>Swipe</b> across the cube to turn the row or column under your finger.</li>
+      <li><b>Drag</b> on the empty space around the cube to look at it from another side. ↺ puts the view back.</li>
+      <li><b>⟲ Undo</b> takes back your last move (it still counts as a move used).</li>
+      <li>Each puzzle: put the cube back so every side is one colour.</li>
+    </ol>
+    <button id="setupPractice" class="big-btn small">Try 3 puzzles ▶</button>
+    <button id="setupSkip" class="link-btn">Skip</button>
+  </div>
+</section>
+
+<!-- No WebGL -->
+<section id="nogl" class="screen">
+  <div class="setup-card">
+    <div class="overlay-emoji">😕</div>
+    <h2>3D isn't available</h2>
+    <p class="hint">TurnSmith needs WebGL to draw the cube, and this browser or device doesn't offer it. Try a newer browser, or turn on hardware acceleration in the browser settings.</p>
+    <a class="big-btn small link-like" href="https://vinayakj009.github.io/">← All games</a>
+  </div>
+</section>
+
+<!-- Level-up popup -->
+<div id="levelOverlay" class="overlay">
+  <div class="overlay-card">
+    <div id="lvlEmoji" class="overlay-emoji">🎉</div>
+    <h2 id="lvlTitle">Level 2 unlocked!</h2>
+    <p id="lvlText"></p>
+    <div class="ask-btns">
+      <button id="lvlGo" class="big-btn">Go to level 2</button>
+      <button id="lvlStay" class="ghost-btn">Stay on level 1</button>
+    </div>
+    <p class="key-hint">Enter: go · Esc: stay</p>
+  </div>
+</div>
+
+<!-- Yes / No popup -->
+<div id="askOverlay" class="overlay ask-overlay">
+  <div class="overlay-card">
+    <div id="askEmoji" class="overlay-emoji">⏸️</div>
+    <h2 id="askTitle">Paused</h2>
+    <p id="askText"></p>
+    <div class="ask-btns">
+      <button id="askYes" class="big-btn">Continue ▶</button>
+      <button id="askNo" class="ghost-btn" hidden>Stop</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
